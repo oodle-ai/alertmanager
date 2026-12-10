@@ -148,13 +148,18 @@ func (m *Matcher) UnmarshalJSON(data []byte) error {
 // character with '\"', and a backslash with '\\', which is the escaping used by
 // OpenMetrics.
 func openMetricsEscape(s string) string {
-	r := strings.NewReplacer(
-		`\`, `\\`,
-		"\n", `\n`,
-		`"`, `\"`,
-	)
-	return r.Replace(s)
+	return openMetricsEscaper.Replace(s)
 }
+
+// openMetricsEscaper is made once because strings.NewReplacer builds its
+// lookup tables on first use. A new Replacer for each call made every
+// Matcher.String() call allocate them again, and a config write calls it
+// for each matcher in the config.
+var openMetricsEscaper = strings.NewReplacer(
+	`\`, `\\`,
+	"\n", `\n`,
+	`"`, `\"`,
+)
 
 // Matchers is a slice of Matchers that is sortable, implements Stringer, and
 // provides a Matches method to match a LabelSet against all Matchers in the
